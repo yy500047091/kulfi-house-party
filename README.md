@@ -113,9 +113,40 @@ The tests use isolated database and Redis fixtures; inspect `backend/tests/conft
 - `WS /api/v1/ws/rooms/{room_code}` — room events, host commands and player answers
 - `POST /api/v1/decks/generate` — generate or load a couple's party deck (see API docs for auth/schema)
 
-## Deployment
+## Cloud deployment (container based)
 
-The Compose file is for local development, not a cloud production deployment. A real deployment needs managed PostgreSQL and Redis, TLS, production secrets, allowed-origin configuration, migrations as a release step, and separate API/web builds. Replace email-only host sign-in with a verified identity flow and add rate limiting before public use. Payment and host-pass entitlements are only UI previews. Do not publish API keys or production credentials.
+The repository does not provision cloud accounts or managed services. Use any container host that supports separate API and web services, a managed PostgreSQL 16 database, and a Redis service with Pub/Sub enabled. Keep deployment environment files and credentials outside Git.
+
+1. Provision PostgreSQL and Redis. Record their private connection URLs. PostgreSQL must be reachable by the API container and allow the API role to run migrations. Redis must support normal key operations and Pub/Sub; configure TLS and authentication when the provider offers them.
+2. Build and push the API image from the repository root:
+
+   ```sh
+   docker build -t YOUR_REGISTRY/kulfi-api:latest ./backend
+   docker push YOUR_REGISTRY/kulfi-api:latest
+   ```
+
+   Configure the API service with `APP_ENV=production`, `DEBUG=false`, a freshly generated `SECRET_KEY`, `DATABASE_URL=postgresql+asyncpg://...`, `REDIS_URL=rediss://...` (or the TLS URL format supplied by your Redis provider), `CORS_ORIGINS=https://YOUR_WEB_HOST`, and the optional LLM provider/key/model variables. Set the container port to `8000`, health check path to `/api/v1/health/ready`, and start command to `uvicorn app.main:app --host 0.0.0.0 --port 8000`.
+3. Run database migrations once for each release, before routing traffic to the new API image. Use the same image and environment as the API service, with this one-off command:
+
+   ```sh
+   docker run --rm --env-file .env.deploy YOUR_REGISTRY/kulfi-api:latest alembic upgrade head
+   ```
+
+   Create `.env.deploy` locally or in your deployment secret manager with the production `DATABASE_URL` and required settings. Never commit that file. Run migrations as a controlled release step rather than starting them independently in every API replica.
+4. Build and push the web image with the public API and secure WebSocket URLs embedded at build time:
+
+   ```sh
+   docker build -t YOUR_REGISTRY/kulfi-web:latest \
+     --build-arg NEXT_PUBLIC_API_URL=https://YOUR_API_HOST \
+     --build-arg NEXT_PUBLIC_WS_URL=wss://YOUR_API_HOST \
+     ./frontend
+   docker push YOUR_REGISTRY/kulfi-web:latest
+   ```
+
+   Configure the web service to listen on port `3000`. The `NEXT_PUBLIC_*` variables are build arguments because Next.js embeds them in the browser bundle; changing them only at container runtime will not change an already-built image.
+5. Put TLS in front of both services, allow the web origin in the API CORS list, and permit WebSocket upgrades through the API proxy. Set the client URLs to the public API host and `wss://` endpoint. Open the web service, create a host account, pair two accounts, create a room, join from a second browser, and check that a guest reconnect receives a current snapshot.
+
+Before public use, replace email-only host sign-in with a verified identity flow and add rate limiting. Payment and host-pass entitlements are only UI previews. Do not publish API keys or production credentials.
 
 ## Learning path
 

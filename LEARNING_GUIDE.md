@@ -4,7 +4,7 @@ This is a study map, not a claim that one read-through makes every line mastered
 
 ## First, what is actually built?
 
-The project has backend foundations for users, six-character couple invites, unpair/archive, room creation, Redis state, WebSocket gameplay, and reliability tests. It also has an AI deck service with structured schemas, caching, history-based deduplication, and fallback generation. Frontend is a placeholder; QR joining and the Next.js host/guest screens are still future work.
+The project has backend foundations for users, six-character couple invites, unpair/archive, room creation, Redis state, WebSocket gameplay, and reliability tests. It also has an AI deck service with structured schemas, caching, history-based deduplication, and fallback generation. The Next.js frontend now includes host account/pairing setup, room and deck controls, a QR co-host screen, and a guest controller. Email-only host sign-in and non-functional payment toggles are prototype limitations, not production-ready authentication or monetization.
 
 The central Milestone 2 idea is **Redis is authoritative**. A WebSocket connection is temporary; a room survives a disconnect because its state is stored outside that connection and outside the Python worker. On reconnect, the server uses a reconnect token to identify the player, loads room state, and sends one snapshot. Host commands include a state version; a Redis Lua script checks the expected version and writes the next state atomically. This closes the “both hosts clicked Next” race.
 
@@ -40,6 +40,16 @@ Read in this order. For each file, first identify its inputs, outputs, external 
 5. `backend/app/api/routes/rooms.py` — REST room creation, host session, guest preview and join.
 6. `backend/tests/test_realtime_engine.py` — executable examples of races, reconnect, deadline and permissions.
 7. `backend/app/main.py` and `backend/app/api/deps.py` — application startup/shutdown and injected database/Redis dependencies.
+
+For the completed web milestone, trace these files after the backend flows:
+
+- `frontend/src/app/page.tsx` — host registration/session, pairing, room creation, and deck generation.
+- `frontend/src/app/host/[room_code]/page.tsx` — co-host session, QR link, room controls, and leaderboard.
+- `frontend/src/app/join/[room_code]/page.tsx` — account-free guest join, answer UI, and reconnect restore.
+- `frontend/src/lib/api.ts` — REST and WebSocket URL construction plus API error handling.
+- `frontend/src/lib/use-room-socket.ts` — message handling, heartbeat replies, room snapshot state, and retry backoff.
+- `frontend/src/lib/use-browser-storage.ts` and `use-now.ts` — persistent browser tokens and a server-time-aligned countdown.
+- `frontend/src/components/shell.tsx` and `frontend/src/app/globals.css` — shared layout and responsive theme styling.
 
 ### Trace these three flows
 
@@ -77,7 +87,7 @@ WebSocket lifecycle, Pub/Sub limits, state machines, concurrent tasks, heartbeat
 
 ### Stage 4 — AI service and product frontend
 
-Structured generation, prompt inputs/hashing, cache tiers, fallback behavior, schema validation, then TypeScript/React/Next.js, QR flow, browser storage, reconnect backoff and accessible responsive UI. The frontend implementation is not present yet.
+Structured generation, prompt inputs/hashing, cache tiers, fallback behavior, schema validation, then TypeScript/React/Next.js, QR flow, browser storage, reconnect backoff and accessible responsive UI. These parts are implemented; study them after backend flows and improve them through small feature exercises.
 
 ### Stage 5 — Interview readiness for 2+ year roles
 

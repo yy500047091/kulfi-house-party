@@ -2,6 +2,8 @@
 
 This is a study map, not a claim that one read-through makes every line mastered. We will work through the real source in small lessons: explain a file, trace a request, predict behavior, then make a small change and reason about it. The goal is that you can explain decisions and trade-offs without memorizing code.
 
+For a day-by-day plan covering the Week 1 Python fundamentals you listed, use [WEEK_1_PYTHON_FUNDAMENTALS.md](WEEK_1_PYTHON_FUNDAMENTALS.md).
+
 ## First, what is actually built?
 
 The project has backend foundations for users, six-character couple invites, unpair/archive, room creation, Redis state, WebSocket gameplay, and reliability tests. It also has an AI deck service with structured schemas, caching, history-based deduplication, and fallback generation. The Next.js frontend now includes host account/pairing setup, room and deck controls, a QR co-host screen, and a guest controller. Email-only host sign-in and non-functional payment toggles are prototype limitations, not production-ready authentication or monetization.
@@ -43,7 +45,7 @@ Read in this order. For each file, first identify its inputs, outputs, external 
 
 For the completed web milestone, trace these files after the backend flows:
 
-- `frontend/src/app/page.tsx` — host registration/session, pairing, room creation, and deck generation.
+- `frontend/src/app/page.tsx` — host registration/session, pairing, room creation, and the reviewed Couple Lore generation/attach flow.
 - `frontend/src/app/host/[room_code]/page.tsx` — co-host session, QR link, room controls, and leaderboard.
 - `frontend/src/app/join/[room_code]/page.tsx` — account-free guest join, answer UI, and reconnect restore.
 - `frontend/src/lib/api.ts` — REST and WebSocket URL construction plus API error handling.

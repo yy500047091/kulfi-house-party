@@ -64,6 +64,14 @@ flowchart TD
 - Docker Compose for local services
 - `pytest` and `pytest-asyncio` tests in `backend/tests`
 
+## Product wedge: Couple Lore
+
+The product is designed to sit between a room-code party game and a two-person couples app. Jackbox highlights joining party games from phones with a room code; Kahoot centers on a host running live quizzes; Paired focuses on daily couple activities and sharing answers with a partner ([Jackbox](https://www.jackboxgames.com/presskit/), [Kahoot](https://support.kahoot.com/hc/en-us/articles/360001515188-How-to-host-live-kahoots-with-the-mobile-app), [Paired](https://www.paired.com/frequently-asked-questions)). This project combines the group room with a couple’s own context: both partners co-host, friends play without accounts, and an opt-in “Couple Lore” pack turns shared topics and stories into questions.
+
+The pack has a host-review step before it enters a room. The hosts can inspect generated options, expected answers, and explanations, then attach the deck to a room that is still in the lobby. Previously served themes are excluded from later packs. That makes the intended experience feel personal and repeatable instead of another generic live quiz. The specific category positioning is a product strategy, not a claim that no competitor could offer similar features.
+
+Only submit inside jokes or past answers that both partners agree are suitable for the group. The raw notes are sent in the deck-generation request; the resulting questions are saved with the deck for preview and play.
+
 ## Run locally with Docker
 
 Requirements: Docker Desktop with Compose enabled.
